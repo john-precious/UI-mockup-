@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Data Plans</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F0EFE9;
+    --surface: #FFFFFF;
+    --ink: #1A1A1A;
+    --ink2: #6B6B6B;
+    --ink3: #ABABAB;
+    --border: rgba(0,0,0,0.08);
+    --radius: 18px;
+    --mtn: #FFCC00;
+    --mtn-dark: #B89000;
+    --airtel: #E4002B;
+    --airtel-dark: #9E001E;
+    --glo: #008C44;
+    --glo-dark: #005C2D;
+    --net-color: var(--mtn);
+    --net-dark: var(--mtn-dark);
+    --transition: 220ms cubic-bezier(0.4,0,0.2,1);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 24px 14px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--net-color);
+    transition: background var(--transition);
+  }
+
+  .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 20px;
+    letter-spacing: -0.5px;
+    color: var(--ink);
+  }
+
+  .logo-text span {
+    color: var(--net-color);
+    transition: color var(--transition);
+  }
+
+  .header-count {
+    font-size: 12px;
+    color: var(--ink3);
+    font-weight: 500;
+    background: var(--bg);
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  /* ── NETWORK TABS ── */
+  .net-tabs {
+    display: flex;
+    padding: 0 24px;
+    gap: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .net-tab {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 13px 0;
+    cursor: pointer;
+    position: relative;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--ink3);
+    transition: color var(--transition);
+    border: none;
+    background: none;
+    outline: none;
+  }
+
+  .net-tab::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2.5px;
+    border-radius: 2px 2px 0 0;
+    background: transparent;
+    transition: background var(--transition);
+  }
+
+  .net-tab.active {
+    color: var(--ink);
+  }
+
+  .net-tab.active::after {
+    background: var(--ink);
+  }
+
+  .net-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ── CATEGORY CHIPS ── */
+  .chip-bar {
+    display: flex;
+    gap: 8px;
+    padding: 14px 24px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .chip-bar::-webkit-scrollbar { display: none; }
+
+  .chip {
+    white-space: nowrap;
+    padding: 7px 16px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--ink2);
+    transition: all var(--transition);
+    font-family: 'DM Sans', sans-serif;
+    flex-shrink: 0;
+  }
+
+  .chip:hover { border-color: var(--ink3); color: var(--ink); }
+
+  .chip.active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+  }
+
+  /* ── MAIN CONTENT ── */
+  main {
+    padding: 4px 16px 80px;
+  }
+
+  /* ── GRID ── */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+
+  @media (min-width: 640px) {
+    .grid { grid-template-columns: repeat(3, 1fr); }
+    main { padding: 4px 24px 80px; }
+  }
+
+  @media (min-width: 960px) {
+    .grid { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 18px;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    animation: fadeUp 0.35s ease both;
+  }
+
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(0,0,0,0.09);
+    border-color: var(--net-color);
+  }
+
+  .card:active { transform: scale(0.97); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 3px;
+  }
+
+  .card-volume {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 30px;
+    letter-spacing: -1.5px;
+    line-height: 1;
+    color: var(--ink);
+  }
+
+  .tag {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    padding: 3px 7px;
+    border-radius: 5px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .tag-hot  { background: #FEE2E2; color: #DC2626; }
+  .tag-new  { background: #DBEAFE; color: #1D4ED8; }
+
+  .card-validity {
+    font-size: 11px;
+    color: var(--ink3);
+    font-weight: 500;
+    margin-top: 3px;
+    margin-bottom: 14px;
+  }
+
+  .card-category {
+    display: inline-block;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 5px;
+    margin-bottom: 10px;
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: 2px;
+  }
+
+  .card-price {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 17px;
+    letter-spacing: -0.5px;
+    color: var(--ink);
+  }
+
+  .btn-buy {
+    padding: 7px 14px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--net-color);
+    color: var(--ink);
+    transition: opacity var(--transition), transform var(--transition);
+  }
+
+  .btn-buy:hover   { opacity: 0.85; }
+  .btn-buy:active  { transform: scale(0.94); }
+
+  /* ── STATES ── */
+  .state-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 40vh;
+    gap: 12px;
+    text-align: center;
+    padding: 32px;
+  }
+
+  .state-icon { font-size: 40px; opacity: 0.3; }
+
+  .state-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--ink);
+  }
+
+  .state-sub {
+    font-size: 13px;
+    color: var(--ink3);
+    max-width: 240px;
+    line-height: 1.5;
+  }
+
+  .btn-retry {
+    margin-top: 8px;
+    padding: 10px 24px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all var(--transition);
+  }
+
+  .btn-retry:hover { border-color: var(--ink); }
+
+  /* spinner */
+  .spinner {
+    width: 32px; height: 32px;
+    border: 2.5px solid var(--border);
+    border-top-color: var(--ink);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── MODAL ── */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 250ms ease;
+  }
+
+  .overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    background: var(--surface);
+    border-radius: 28px 28px 0 0;
+    padding: 16px 24px 40px;
+    width: 100%;
+    max-width: 520px;
+    transform: translateY(100%);
+    transition: transform 300ms cubic-bezier(0.34,1.2,0.64,1);
+  }
+
+  .overlay.open .modal { transform: translateY(0); }
+
+  .modal-handle {
+    width: 40px; height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    margin: 0 auto 20px;
+  }
+
+  .modal-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+
+  .modal-rows { display: flex; flex-direction: column; gap: 0; }
+
+  .modal-row {
+    display: flex;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    gap: 16px;
+  }
+
+  .modal-row:last-of-type { border-bottom: none; }
+
+  .modal-label {
+    font-size: 12px;
+    color: var(--ink3);
+    font-weight: 500;
+    width: 80px;
+    flex-shrink: 0;
+  }
+
+  .modal-value {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .btn-confirm {
+    width: 100%;
+    margin-top: 24px;
+    padding: 16px;
+    border-radius: 16px;
+    border: none;
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    background: var(--net-color);
+    color: var(--ink);
+    transition: opacity var(--transition), transform var(--transition);
+    letter-spacing: -0.2px;
+  }
+
+  .btn-confirm:hover   { opacity: 0.88; }
+  .btn-confirm:active  { transform: scale(0.97); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--ink);
+    color: #fff;
+    padding: 12px 22px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 300;
+    transition: transform 300ms cubic-bezier(0.34,1.2,0.64,1);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-top">
+    <div class="logo">
+      <div class="logo-dot" id="logoDot"></div>
+      <div class="logo-text">Data<span id="logoNet">Plans</span></div>
+    </div>
+    <div class="header-count" id="planCount">—</div>
+  </div>
+
+  <div class="net-tabs" id="netTabs">
+    <button class="net-tab active" data-net="1">
+      <span class="net-dot" style="background:#FFCC00"></span> MTN
+    </button>
+    <button class="net-tab" data-net="2">
+      <span class="net-dot" style="background:#E4002B"></span> Airtel
+    </button>
+    <button class="net-tab" data-net="3">
+      <span class="net-dot" style="background:#008C44"></span> Glo
+    </button>
+  </div>
+</header>
+
+<!-- CATEGORY CHIPS -->
+<div class="chip-bar" id="chipBar"></div>
+
+<!-- MAIN -->
+<main>
+  <div id="stateBox" class="state-box">
+    <div class="spinner"></div>
+    <div class="state-title">Loading plans…</div>
+  </div>
+  <div class="grid" id="grid" style="display:none"></div>
+</main>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-rows" id="modalRows"></div>
+    <button class="btn-confirm" id="btnConfirm"></button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── State ────────────────────────────────────────────────────────────────────
+  let allProducts = [];
+  let activeNet  = 1;
+  let activeCat  = 'all';
+
+  const NETWORKS = {
+    1: { name: 'MTN',    color: '#FFCC00', dark: '#9A7B00', varName: '--mtn'    },
+    2: { name: 'Airtel', color: '#E4002B', dark: '#FFFFFF', varName: '--airtel' },
+    3: { name: 'Glo',    color: '#008C44', dark: '#FFFFFF', varName: '--glo'    },
+  };
+
+  // ── DOM refs ────────────────────────────────────────────────────────────────
+  const stateBox   = document.getElementById('stateBox');
+  const grid       = document.getElementById('grid');
+  const chipBar    = document.getElementById('chipBar');
+  const netTabs    = document.getElementById('netTabs');
+  const planCount  = document.getElementById('planCount');
+  const logoDot    = document.getElementById('logoDot');
+  const logoNet    = document.getElementById('logoNet');
+  const overlay    = document.getElementById('overlay');
+  const modal      = document.getElementById('modal');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalRows  = document.getElementById('modalRows');
+  const btnConfirm = document.getElementById('btnConfirm');
+  const toast      = document.getElementById('toast');
+
+  // ── Fetch ────────────────────────────────────────────────────────────────────
+  // Data is embedded directly — no CORS issues when opening as a local file.
+  // To refresh from live API, serve via a web server (e.g. VS Code Live Server).
+  const EMBEDDED_DATA = [{"categoryId":"mtn_awoof","category_name":"awoof","name":"mtn awoof 1.0GB daily bundle","planId":"mtn_awoof_1gb_1d","cashback":0,"network_id":"1","volume":"1GB","volume_unit":1000,"amount":300,"tag":"available","network_name":"mtn","validity":"1 DAYS","plan":"1GB"},{"categoryId":"mtn_awoof","category_name":"awoof","name":"mtn awoof 2.5GB daily bundle","planId":"mtn_awoof_2.5gb_1d","cashback":0,"network_id":"1","volume":"2.5GB","volume_unit":2500,"amount":600,"tag":"available","network_name":"mtn","validity":"1 DAYS","plan":"2.5GB"},{"categoryId":"mtn_data_share","category_name":"data share","name":"mtn data share 500mb","planId":"mtn_data_share_500mb_7d","cashback":0,"network_id":"1","volume":"500MB","volume_unit":500,"amount":300,"tag":"new","network_name":"mtn","validity":"7 DAYS","plan":"500MB"},{"categoryId":"mtn_data_share","category_name":"data share","name":"mtn data share 1gb","planId":"mtn_data_share_1gb_1m","cashback":0,"network_id":"1","volume":"1GB","volume_unit":1000,"amount":500,"tag":"new","network_name":"mtn","validity":"30 DAYS","plan":"1GB"},{"categoryId":"mtn_data_share","category_name":"data share","name":"mtn data share 2gb","planId":"mtn_data_share_2gb_1m","cashback":0,"network_id":"1","volume":"2GB","volume_unit":2000,"amount":1200,"tag":"new","network_name":"mtn","validity":"30 DAYS","plan":"2GB"},{"categoryId":"mtn_data_share","category_name":"data share","name":"mtn data share 3gb","planId":"mtn_data_share_3gb_1m","cashback":0,"network_id":"1","volume":"3GB","volume_unit":3000,"amount":1500,"tag":"new","network_name":"mtn","validity":"30 DAYS","plan":"3GB"},{"categoryId":"mtn_data_share","category_name":"data share","name":"mtn data share 5gb","planId":"mtn_data_share_5gb_1m","cashback":0,"network_id":"1","volume":"5GB","volume_unit":5000,"amount":2000,"tag":"new","network_name":"mtn","validity":"30 DAYS","plan":"5GB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"MTN 75 MB Daily Plan","planId":"mtn_direct_gifting_75mb_1d","cashback":0,"network_id":"1","volume":"75MB","volume_unit":75,"amount":75,"tag":"new","network_name":"mtn","validity":"1 DAYS","plan":"75MB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"MTN 110 MB Daily Plan","planId":"mtn_direct_gifting_110mb_1d","cashback":0,"network_id":"1","volume":"110MB","volume_unit":110,"amount":100,"tag":"hot","network_name":"mtn","validity":"1 DAYS","plan":"110MB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"MTN 200MB Social Daily Plan","planId":"mtn_direct_gifting_200mb_1d","cashback":0,"network_id":"1","volume":"200MB","volume_unit":200,"amount":100,"tag":"new","network_name":"mtn","validity":"1 DAYS","plan":"200MB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"MTN 230 MB Daily Plan","planId":"mtn_direct_gifting_230mb_1d","cashback":0,"network_id":"1","volume":"230MB","volume_unit":230,"amount":200,"tag":"new","network_name":"mtn","validity":"1 DAYS","plan":"230MB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"Mtn Direct 500MB Weekly Plan","planId":"mtn_direct_gifting_500mb_7d","cashback":0,"network_id":"1","volume":"500MB","volume_unit":500,"amount":500,"tag":"available","network_name":"mtn","validity":"7 DAYS","plan":"500MB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"MTN DIRECT 500MB Daily Plan","planId":"mtn_direct_gifting_500mb_1d","cashback":0,"network_id":"1","volume":"500MB","volume_unit":500,"amount":350,"tag":"available","network_name":"mtn","validity":"1 DAYS","plan":"500MB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"MTN DIRECT 1GB+1.5mins Daily Plan","planId":"mtn_direct_gifting_1gb_1d","cashback":0,"network_id":"1","volume":"1GB","volume_unit":1000,"amount":500,"tag":"new","network_name":"mtn","validity":"1 DAYS","plan":"1GB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"Mtn Direct 1GB Weekly Plan","planId":"mtn_direct_gifting_1gb_7d","cashback":0,"network_id":"1","volume":"1GB","volume_unit":1000,"amount":800,"tag":"available","network_name":"mtn","validity":"7 DAYS","plan":"1GB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"Mtn Direct 1.2GB Pulse Weekly Plan","planId":"mtn_direct_gifting_1.2gb_7d","cashback":0,"network_id":"1","volume":"1.2GB","volume_unit":1200,"amount":750,"tag":"available","network_name":"mtn","validity":"7 DAYS","plan":"1.2GB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"Mtn Direct 1.5GB 2 Days Plan","planId":"mtn_direct_gifting_1.5gb_2d","cashback":0,"network_id":"1","volume":"1.5GB","volume_unit":1500,"amount":600,"tag":"available","network_name":"mtn","validity":"2 DAYS","plan":"1.5GB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"Mtn Direct 1.5GB Weekly Plan","planId":"mtn_direct_gifting_1.5gb_7d","cashback":0,"network_id":"1","volume":"1.5GB","volume_unit":1500,"amount":1000,"tag":"available","network_name":"mtn","validity":"7 DAYS","plan":"1.5GB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"Mtn Direct 2GB 2 Days Plan","planId":"mtn_direct_gifting_2gb_2d","cashback":0,"network_id":"1","volume":"2GB","volume_unit":2000,"amount":750,"tag":"available","network_name":"mtn","validity":"2 DAYS","plan":"2GB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"Mtn Direct 2GB+2mins Monthly Plan","planId":"mtn_direct_gifting_2gb_1m","cashback":0,"network_id":"1","volume":"2GB","volume_unit":2000,"amount":1500,"tag":"available","network_name":"mtn","validity":"30 DAYS","plan":"2GB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"Mtn Direct 2.5GB 2-Days Plan","planId":"mtn_direct_gifting_2.5gb_2d","cashback":0,"network_id":"1","volume":"2.5GB","volume_unit":2500,"amount":750,"tag":"available","network_name":"mtn","validity":"2 DAYS","plan":"2.5GB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"Mtn Direct 2.5GB Daily Bundle","planId":"mtn_direct_gifting_2.5gb_1d","cashback":0,"network_id":"1","volume":"2.5GB","volume_unit":2500,"amount":750,"tag":"available","network_name":"mtn","validity":"1 DAYS","plan":"2.5GB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"Mtn Direct 2.7GB+2mins Monthly Plan","planId":"mtn_direct_gifting_2.7gb_1m","cashback":0,"network_id":"1","volume":"2.7GB","volume_unit":2700,"amount":2000,"tag":"available","network_name":"mtn","validity":"30 DAYS","plan":"2.7GB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"Mtn Direct 3.2GB 2-Day Plan","planId":"mtn_direct_gifting_3.2gb_2d","cashback":0,"network_id":"1","volume":"3.2GB","volume_unit":3200,"amount":1000,"tag":"available","network_name":"mtn","validity":"2 DAYS","plan":"3.2GB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"Mtn Direct 3.5GB Daily Bundle","planId":"mtn_direct_gifting_3.5gb_1d","cashback":0,"network_id":"1","volume":"3.5GB","volume_unit":3500,"amount":1000,"tag":"available","network_name":"mtn","validity":"1 DAYS","plan":"3.5GB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"Mtn Direct 3.5GB+5mins Monthly Plan","planId":"mtn_direct_gifting_3.5gb_1m","cashback":0,"network_id":"1","volume":"3.5GB","volume_unit":3500,"amount":2500,"tag":"available","network_name":"mtn","validity":"30 DAYS","plan":"3.5GB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"Mtn Direct 3.5GB Weekly Plan","planId":"mtn_direct_gifting_3.5gb_7d","cashback":0,"network_id":"1","volume":"3.5GB","volume_unit":3500,"amount":1500,"tag":"available","network_name":"mtn","validity":"7 DAYS","plan":"3.5GB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"Mtn Direct 4GB 2-Day Plan","planId":"mtn_direct_gifting_4gb_2d","cashback":0,"network_id":"1","volume":"4GB","volume_unit":4000,"amount":1200,"tag":"available","network_name":"mtn","validity":"2 DAYS","plan":"4GB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"Mtn Direct 5.5GB 2-Day Plan","planId":"mtn_direct_gifting_5.5gb_2d","cashback":0,"network_id":"1","volume":"5.5GB","volume_unit":5500,"amount":5500,"tag":"available","network_name":"mtn","validity":"2 DAYS","plan":"5.5GB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"Mtn Direct 6GB Weekly Plan","planId":"mtn_direct_gifting_6gb_7d","cashback":0,"network_id":"1","volume":"6GB","volume_unit":6000,"amount":2500,"tag":"available","network_name":"mtn","validity":"7 DAYS","plan":"6GB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"Mtn Direct 7GB 2-Day Plan","planId":"mtn_direct_gifting_7gb_2d","cashback":0,"network_id":"1","volume":"7GB","volume_unit":7000,"amount":1800,"tag":"available","network_name":"mtn","validity":"2 DAYS","plan":"7GB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"Mtn Direct 7GB Monthly Plan","planId":"mtn_direct_gifting_7gb_1m","cashback":0,"network_id":"1","volume":"7GB","volume_unit":7000,"amount":3500,"tag":"available","network_name":"mtn","validity":"30 DAYS","plan":"7GB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"Mtn Direct 10GB+10mins Monthly Plan","planId":"mtn_direct_gifting_10gb_1m","cashback":0,"network_id":"1","volume":"10GB","volume_unit":10000,"amount":4500,"tag":"available","network_name":"mtn","validity":"30 DAYS","plan":"10GB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"Mtn Direct 11GB Weekly Plan","planId":"mtn_direct_gifting_11gb_7d","cashback":0,"network_id":"1","volume":"11GB","volume_unit":11000,"amount":3500,"tag":"available","network_name":"mtn","validity":"7 DAYS","plan":"11GB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"Mtn Direct 12.5GB Monthly Plan","planId":"mtn_direct_gifting_12.5gb_1m","cashback":0,"network_id":"1","volume":"12.5GB","volume_unit":12500,"amount":5500,"tag":"available","network_name":"mtn","validity":"30 DAYS","plan":"12.5GB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"Mtn Direct 16.5GB+10mins Monthly Plan","planId":"mtn_direct_gifting_16.5gb_1m","cashback":0,"network_id":"1","volume":"16.5GB","volume_unit":16500,"amount":6500,"tag":"available","network_name":"mtn","validity":"30 DAYS","plan":"16.5GB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"Mtn Direct 20GB Monthly Plan","planId":"mtn_direct_gifting_20gb_1m","cashback":0,"network_id":"1","volume":"20GB","volume_unit":20000,"amount":7500,"tag":"available","network_name":"mtn","validity":"30 DAYS","plan":"20GB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"Mtn Direct 20GB Weekly Plan","planId":"mtn_direct_gifting_20gb_7d","cashback":0,"network_id":"1","volume":"20GB","volume_unit":20000,"amount":5000,"tag":"available","network_name":"mtn","validity":"7 DAYS","plan":"20GB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"Mtn Direct 25GB Monthly Plan","planId":"mtn_direct_gifting_25gb_1m","cashback":0,"network_id":"1","volume":"25GB","volume_unit":25000,"amount":9000,"tag":"available","network_name":"mtn","validity":"30 DAYS","plan":"25GB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"Mtn Direct 36GB Monthly Plan","planId":"mtn_direct_gifting_36gb_1m","cashback":0,"network_id":"1","volume":"36GB","volume_unit":36000,"amount":11000,"tag":"available","network_name":"mtn","validity":"30 DAYS","plan":"36GB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"Mtn Direct 65GB Monthly Plan","planId":"mtn_direct_gifting_65gb_1m","cashback":0,"network_id":"1","volume":"65GB","volume_unit":65000,"amount":16000,"tag":"available","network_name":"mtn","validity":"30 DAYS","plan":"65GB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"Mtn Direct 75GB Monthly Plan","planId":"mtn_direct_gifting_75gb_1m","cashback":0,"network_id":"1","volume":"75GB","volume_unit":75000,"amount":18000,"tag":"available","network_name":"mtn","validity":"30 DAYS","plan":"75GB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"Mtn Direct 90GB 2-Month Plan","planId":"mtn_direct_gifting_90gb_2m","cashback":0,"network_id":"1","volume":"90GB","volume_unit":90000,"amount":25000,"tag":"available","network_name":"mtn","validity":"60 DAYS","plan":"90GB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"Mtn Direct 150GB 2-Month Plan","planId":"mtn_direct_gifting_150gb_2m","cashback":0,"network_id":"1","volume":"150GB","volume_unit":150000,"amount":40000,"tag":"available","network_name":"mtn","validity":"60 DAYS","plan":"150GB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"Mtn Direct 165GB Monthly Plan","planId":"mtn_direct_gifting_165gb_1m","cashback":0,"network_id":"1","volume":"165GB","volume_unit":165000,"amount":35000,"tag":"available","network_name":"mtn","validity":"30 DAYS","plan":"165GB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"Mtn Direct 250GB Monthly Plan","planId":"mtn_direct_gifting_250gb_1m","cashback":0,"network_id":"1","volume":"250GB","volume_unit":250000,"amount":55000,"tag":"available","network_name":"mtn","validity":"30 DAYS","plan":"250GB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"Mtn Direct 480GB 3-Month Plan","planId":"mtn_direct_gifting_480gb_3m","cashback":0,"network_id":"1","volume":"480GB","volume_unit":480000,"amount":90000,"tag":"available","network_name":"mtn","validity":"90 DAYS","plan":"480GB"},{"categoryId":"mtn_direct_gifting","category_name":"direct gifting","name":"Mtn Direct 800GB Yearly Plan","planId":"mtn_direct_gifting_800gb_1y","cashback":0,"network_id":"1","volume":"800GB","volume_unit":800000,"amount":125000,"tag":"available","network_name":"mtn","validity":"365 DAYS","plan":"800GB"},{"categoryId":"airtel_direct_gifting","category_name":"direct gifting","name":"Airtel Direct 200MB","planId":"airtel_direct_gifting_200mb_2d","cashback":0,"network_id":"2","volume":"200MB","volume_unit":200,"amount":100,"tag":"available","network_name":"airtel","validity":"2 DAYS","plan":"200MB"},{"categoryId":"airtel_direct_gifting","category_name":"direct gifting","name":"Airtel Direct 230MB 2days Plan","planId":"airtel_direct_gifting_230mb_2d","cashback":0,"network_id":"2","volume":"230MB","volume_unit":230,"amount":200,"tag":"available","network_name":"airtel","validity":"2 DAYS","plan":"230MB"},{"categoryId":"airtel_direct_gifting","category_name":"direct gifting","name":"250MB Night Plan","planId":"airtel_direct_gifting_250mb_1d","cashback":0,"network_id":"2","volume":"250MB","volume_unit":250,"amount":50,"tag":"available","network_name":"airtel","validity":"1 DAYS","plan":"250MB"},{"categoryId":"airtel_direct_gifting","category_name":"direct gifting","name":"Airtel Direct 300MB plan","planId":"airtel_direct_gifting_300mb_2d","cashback":0,"network_id":"2","volume":"300MB","volume_unit":300,"amount":300,"tag":"available","network_name":"airtel","validity":"2 DAYS","plan":"300MB"},{"categoryId":"airtel_direct_gifting","category_name":"direct gifting","name":"Airtel direct weekly 500mb","planId":"airtel_direct_gifting_500mb_7d","cashback":0,"network_id":"2","volume":"500MB","volume_unit":500,"amount":500,"tag":"available","network_name":"airtel","validity":"7 DAYS","plan":"500MB"},{"categoryId":"airtel_direct_gifting","category_name":"direct gifting","name":"Airtel Direct 500MB 1 Day","planId":"airtel_direct_gifting_500mb_1d","cashback":0,"network_id":"2","volume":"500MB","volume_unit":500,"amount":350,"tag":"available","network_name":"airtel","validity":"1 DAYS","plan":"500MB"},{"categoryId":"airtel_direct_gifting","category_name":"direct gifting","name":"Airtel Direct 1.0GB 3 Days","planId":"airtel_direct_gifting_1gb_3d","cashback":0,"network_id":"2","volume":"1GB","volume_unit":1000,"amount":300,"tag":"available","network_name":"airtel","validity":"3 DAYS","plan":"1GB"},{"categoryId":"airtel_direct_gifting","category_name":"direct gifting","name":"Airtel Direct 1.0GB Weekly","planId":"airtel_direct_gifting_1gb_7d","cashback":0,"network_id":"2","volume":"1GB","volume_unit":1000,"amount":700,"tag":"available","network_name":"airtel","validity":"7 DAYS","plan":"1GB"},{"categoryId":"airtel_direct_gifting","category_name":"direct gifting","name":"Airtel Binge 1.0GB Daily","planId":"airtel_direct_gifting_1gb_1d","cashback":0,"network_id":"2","volume":"1GB","volume_unit":1000,"amount":500,"tag":"available","network_name":"airtel","validity":"1 DAYS","plan":"1GB"},{"categoryId":"airtel_direct_gifting","category_name":"direct gifting","name":"Airtel Social 1.5GB Weekly","planId":"airtel_direct_gifting_1.5gb_7d","cashback":0,"network_id":"2","volume":"1.5GB","volume_unit":1500,"amount":500,"tag":"available","network_name":"airtel","validity":"7 DAYS","plan":"1.5GB"},{"categoryId":"airtel_direct_gifting","category_name":"direct gifting","name":"Airtel Binge 2.0GB 2 Days","planId":"airtel_direct_gifting_2gb_2d","cashback":0,"network_id":"2","volume":"2GB","volume_unit":2000,"amount":600,"tag":"available","network_name":"airtel","validity":"2 DAYS","plan":"2GB"},{"categoryId":"airtel_direct_gifting","category_name":"direct gifting","name":"Airtel Binge 3.0GB 2 Days","planId":"airtel_direct_gifting_3gb_2d","cashback":0,"network_id":"2","volume":"3GB","volume_unit":3000,"amount":750,"tag":"available","network_name":"airtel","validity":"2 DAYS","plan":"3GB"},{"categoryId":"airtel_direct_gifting","category_name":"direct gifting","name":"Airtel Binge 4.0GB 2 Days","planId":"airtel_direct_gifting_4gb_2d","cashback":0,"network_id":"2","volume":"4GB","volume_unit":4000,"amount":1000,"tag":"available","network_name":"airtel","validity":"2 DAYS","plan":"4GB"},{"categoryId":"airtel_direct_gifting","category_name":"direct gifting","name":"Airtel Binge 6.0GB 2 Days","planId":"airtel_direct_gifting_6gb_2d","cashback":0,"network_id":"2","volume":"6GB","volume_unit":6000,"amount":1500,"tag":"available","network_name":"airtel","validity":"2 DAYS","plan":"6GB"},{"categoryId":"glo_cg","category_name":"cg","name":"Glo CG 200MB 30 Days","planId":"glo_cg_200mb_1m","cashback":0,"network_id":"3","volume":"200MB","volume_unit":200,"amount":100,"tag":"available","network_name":"glo","validity":"30 DAYS","plan":"200MB"},{"categoryId":"glo_cg","category_name":"cg","name":"Glo CG 500MB 30 Days","planId":"glo_cg_500mb_1m","cashback":0,"network_id":"3","volume":"500MB","volume_unit":500,"amount":200,"tag":"available","network_name":"glo","validity":"30 DAYS","plan":"500MB"},{"categoryId":"glo_cg","category_name":"cg","name":"Glo CG 1.0GB 30 Days","planId":"glo_cg_1gb_1m","cashback":0,"network_id":"3","volume":"1GB","volume_unit":1000,"amount":400,"tag":"available","network_name":"glo","validity":"30 DAYS","plan":"1GB"},{"categoryId":"glo_cg","category_name":"cg","name":"Glo CG 2.0GB 30 Days","planId":"glo_cg_2gb_1m","cashback":0,"network_id":"3","volume":"2GB","volume_unit":2000,"amount":800,"tag":"available","network_name":"glo","validity":"30 DAYS","plan":"2GB"},{"categoryId":"glo_cg","category_name":"cg","name":"Glo CG 3.0GB 30 Days","planId":"glo_cg_3gb_1m","cashback":0,"network_id":"3","volume":"3GB","volume_unit":3000,"amount":1200,"tag":"available","network_name":"glo","validity":"30 DAYS","plan":"3GB"},{"categoryId":"glo_cg","category_name":"cg","name":"Glo CG 5.0GB 30 Days","planId":"glo_cg_5gb_1m","cashback":0,"network_id":"3","volume":"5GB","volume_unit":5000,"amount":2000,"tag":"available","network_name":"glo","validity":"30 DAYS","plan":"5GB"},{"categoryId":"glo_cg","category_name":"cg","name":"Glo CG 10GB 30 Days","planId":"glo_cg_10gb_1m","cashback":0,"network_id":"3","volume":"10GB","volume_unit":10000,"amount":3950,"tag":"available","network_name":"glo","validity":"30 DAYS","plan":"10GB"}];
+
+  function fetchProducts() {
+    allProducts = EMBEDDED_DATA;
+    render();
+  }
+
+  // ── Render helpers ───────────────────────────────────────────────────────────
+  function filtered() {
+    return allProducts.filter(p => {
+      const netOk = parseInt(p.network_id) === activeNet;
+      const catOk = activeCat === 'all' || p.category_name === activeCat;
+      return netOk && catOk;
+    });
+  }
+
+  function categories() {
+    const cats = [...new Set(
+      allProducts
+        .filter(p => parseInt(p.network_id) === activeNet)
+        .map(p => p.category_name)
+    )].sort();
+    return ['all', ...cats];
+  }
+
+  function applyNetworkTheme() {
+    const net = NETWORKS[activeNet];
+    document.documentElement.style.setProperty('--net-color', net.color);
+    logoDot.style.background = net.color;
+    logoNet.textContent = net.name;
+  }
+
+  function render() {
+    applyNetworkTheme();
+    renderChips();
+    renderCards();
+  }
+
+  function renderChips() {
+    const cats = categories();
+    chipBar.innerHTML = cats.map(c => `
+      <button class="chip ${c === activeCat ? 'active' : ''}" data-cat="${c}">
+        ${c === 'all' ? 'All' : capitalize(c)}
+      </button>
+    `).join('');
+  }
+
+  function renderCards() {
+    const plans = filtered();
+    planCount.textContent = `${plans.length} plans`;
+
+    if (plans.length === 0) {
+      showEmpty(); return;
+    }
+
+    stateBox.style.display = 'none';
+    grid.style.display     = 'grid';
+    grid.innerHTML = plans.map((p, i) => cardHTML(p, i)).join('');
+  }
+
+  function cardHTML(p, i) {
+    const net      = NETWORKS[activeNet];
+    const showTag  = p.tag === 'hot' || p.tag === 'new';
+    const tagHTML  = showTag
+      ? `<span class="tag tag-${p.tag}">${p.tag}</span>`
+      : '';
+
+    const catBg    = hexWithAlpha(net.color, 0.12);
+    const catColor = net.color === '#FFCC00' ? '#7A5F00' : net.color;
+
+    return `
+      <div class="card" style="animation-delay:${i * 30}ms"
+           data-plan='${JSON.stringify(p).replace(/'/g, "&#39;")}'>
+        <div class="card-top">
+          <div class="card-volume">${p.volume}</div>
+          ${tagHTML}
+        </div>
+        <div class="card-validity">${p.validity}</div>
+        <div class="card-category"
+             style="background:${catBg};color:${catColor}">
+          ${capitalize(p.category_name)}
+        </div>
+        <div class="card-footer">
+          <div class="card-price">₦${fmt(p.amount)}</div>
+          <button class="btn-buy" style="background:${net.color}">Buy</button>
+        </div>
+      </div>`;
+  }
+
+  // ── State screens ────────────────────────────────────────────────────────────
+  function showLoading() {
+    grid.style.display     = 'none';
+    stateBox.style.display = 'flex';
+    stateBox.innerHTML = `
+      <div class="spinner"></div>
+      <div class="state-title">Loading plans…</div>`;
+  }
+
+  function showError(msg) {
+    grid.style.display     = 'none';
+    stateBox.style.display = 'flex';
+    stateBox.innerHTML = `
+      <div class="state-icon">📡</div>
+      <div class="state-title">Could not load plans</div>
+      <div class="state-sub">${msg}</div>
+      <button class="btn-retry" onclick="fetchProducts()">Try again</button>`;
+  }
+
+  function showEmpty() {
+    grid.style.display     = 'none';
+    stateBox.style.display = 'flex';
+    stateBox.innerHTML = `
+      <div class="state-icon">📭</div>
+      <div class="state-title">No plans here</div>
+      <div class="state-sub">No plans in this category.</div>`;
+  }
+
+  // ── Modal ────────────────────────────────────────────────────────────────────
+  function openModal(p) {
+    const net = NETWORKS[activeNet];
+    modalTitle.textContent = p.name;
+    modalRows.innerHTML = [
+      ['Data',     p.volume],
+      ['Validity', p.validity],
+      ['Category', capitalize(p.category_name)],
+      ['Network',  p.network_name.toUpperCase()],
+      ['Plan ID',  p.planId],
+    ].map(([l, v]) => `
+      <div class="modal-row">
+        <span class="modal-label">${l}</span>
+        <span class="modal-value">${v}</span>
+      </div>`).join('');
+
+    btnConfirm.textContent = `Buy for ₦${fmt(p.amount)}`;
+    btnConfirm.style.background = net.color;
+    btnConfirm.style.color = net.color === '#FFCC00' ? '#1A1A1A' : '#FFFFFF';
+    btnConfirm.onclick = () => { closeModal(); showToast(`₦${fmt(p.amount)} plan added!`); };
+
+    overlay.classList.add('open');
+  }
+
+  function closeModal() { overlay.classList.remove('open'); }
+
+  // ── Toast ────────────────────────────────────────────────────────────────────
+  let toastTimer;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+
+  // ── Utils ────────────────────────────────────────────────────────────────────
+  function fmt(n) {
+    return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  function capitalize(s) {
+    return s ? s[0].toUpperCase() + s.slice(1) : s;
+  }
+
+  function hexWithAlpha(hex, alpha) {
+    const r = parseInt(hex.slice(1,3),16);
+    const g = parseInt(hex.slice(3,5),16);
+    const b = parseInt(hex.slice(5,7),16);
+    return `rgba(${r},${g},${b},${alpha})`;
+  }
+
+  // ── Events ───────────────────────────────────────────────────────────────────
+
+  // Network tabs
+  netTabs.addEventListener('click', e => {
+    const tab = e.target.closest('[data-net]');
+    if (!tab) return;
+    document.querySelectorAll('.net-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    activeNet  = parseInt(tab.dataset.net);
+    activeCat  = 'all';
+    render();
+  });
+
+  // Category chips
+  chipBar.addEventListener('click', e => {
+    const chip = e.target.closest('[data-cat]');
+    if (!chip) return;
+    activeCat = chip.dataset.cat;
+    renderChips();
+    renderCards();
+  });
+
+  // Card click → open modal
+  grid.addEventListener('click', e => {
+    const card = e.target.closest('.card');
+    if (!card) return;
+    // Don't open if they clicked the buy button
+    if (e.target.classList.contains('btn-buy')) {
+      const p = JSON.parse(card.dataset.plan);
+      openModal(p); return;
+    }
+    const p = JSON.parse(card.dataset.plan);
+    openModal(p);
+  });
+
+  // Close overlay on background click
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) closeModal();
+  });
+
+  // ── Init ─────────────────────────────────────────────────────────────────────
+  fetchProducts();
+</script>
+</body>
+</html>
